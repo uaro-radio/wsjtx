@@ -127,7 +127,7 @@ jobs:
         uses: actions/cache@v5
         with:
           path: hamlib-prefix
-          key: hamlib-windows-${{ inputs.hamlib_branch }}-${{ hashFiles('.github/workflows/build-windows.yml') }}
+          key: hamlib-windows-${{ inputs.hamlib_branch }}-${{ hashFiles('.github/workflows/build-windows.yml', '.github/patches/hamlib-windows-precise-time.patch') }}
 
       - name: Build Hamlib
         if: steps.hamlib-cache.outputs.cache-hit != 'true'
@@ -137,6 +137,11 @@ jobs:
           WORKSPACE=$(cygpath "${GITHUB_WORKSPACE}")
           git clone --depth 1 --branch "${{ inputs.hamlib_branch }}" \
             https://github.com/Hamlib/Hamlib.git hamlib-src
+          # Current MinGW headers make Hamlib's Windows timer branch in
+          # lib/precise_time.c an error (assert() without <assert.h>). The
+          # patch, copied from upstream WSJT-X (05c074201), takes the
+          # CLOCK_MONOTONIC branch instead.
+          git -C hamlib-src apply "${WORKSPACE}/.github/patches/hamlib-windows-precise-time.patch"
           cd hamlib-src
           ./bootstrap
           ./configure \
