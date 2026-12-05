@@ -155,13 +155,35 @@ are not for this fork.
 
 ## Merging a new WSJT-X release
 
+**This tree's copy of upstream history is a rewrite.** A history filter run
+here (signatures dropped, commit ids quoted in messages renumbered) gave every
+upstream commit since early 2020 a new id: `v3.0.2` in this tree is `0a7373b9`,
+upstream's is `ccdfaf3c` — the same files under two commits. The newest
+ancestor git can find in common is a 2021 map65 commit, and that shows:
+
+- A plain `git merge upstream/master` takes that 2021 base and conflicts in
+  some fifteen files whose changes both sides already have. GitHub's
+  "thousands of commits behind WSJTX/wsjtx:master" is the same miscount, not
+  missing work.
+- `git fetch upstream --tags` exits with `would clobber existing tag` for
+  `v2.7.0` … `v3.0.2`: the local tags of those names are the rewritten copies.
+  Expected; new tags still arrive.
+
+Measure upstream from `v3.0.2`, where this fork's own change begins:
+
 ```sh
 git fetch upstream --tags
-git merge v3.0.3
+git merge-tree --write-tree --name-only --merge-base=v3.0.2 master <tag-or-branch>
 ```
 
+What that lists is the real conflict set — the contact points above. Commits
+that apply as they are come over with `git cherry-pick -x`, which is how
+`TRADEMARK.md` arrived in December 2026. `warm-rc1-intel-qt.yml` from the same
+batch was left out: it is pinned to one upstream commit and cache, and runs
+only there.
+
 Then re-read the contact-point table above, bump `WSJT_FORK_TAG`, run
-`lupdate` (below) for new strings, and tag.
+`lupdate` (below) for new strings, and push: the bump is the release.
 
 ---
 
