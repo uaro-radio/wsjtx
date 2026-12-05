@@ -43,31 +43,36 @@ jobs:
 
       - uses: actions/checkout@v6
 
+      # UCRT64, not MINGW64. MSYS2 has dropped the Qt5 modules, libusb and
+      # osslsigncode from its MINGW64 repository (pacman "target not found",
+      # first seen 2026-12-05), and upstream WSJT-X builds 3.3 in UCRT64. The
+      # Hamlib and pFUnit cache keys hash this file, so both are rebuilt
+      # against the new C runtime instead of restored from MINGW64 builds.
       - uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: true
           cache: true
           install: >-
             git make tar
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-gcc-fortran
-            mingw-w64-x86_64-cmake
-            mingw-w64-x86_64-qt5-base
-            mingw-w64-x86_64-qt5-multimedia
-            mingw-w64-x86_64-qt5-serialport
-            mingw-w64-x86_64-qt5-svg
-            mingw-w64-x86_64-qt5-tools
-            mingw-w64-x86_64-qt5-websockets
-            mingw-w64-x86_64-qt5-activeqt
-            mingw-w64-x86_64-fftw
-            mingw-w64-x86_64-boost
-            mingw-w64-x86_64-libusb
-            mingw-w64-x86_64-portaudio
-            mingw-w64-x86_64-pkg-config
-            mingw-w64-x86_64-nsis
-            mingw-w64-x86_64-osslsigncode
-            mingw-w64-x86_64-ruby
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-gcc-fortran
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-qt5-base
+            mingw-w64-ucrt-x86_64-qt5-multimedia
+            mingw-w64-ucrt-x86_64-qt5-serialport
+            mingw-w64-ucrt-x86_64-qt5-svg
+            mingw-w64-ucrt-x86_64-qt5-tools
+            mingw-w64-ucrt-x86_64-qt5-websockets
+            mingw-w64-ucrt-x86_64-qt5-activeqt
+            mingw-w64-ucrt-x86_64-fftw
+            mingw-w64-ucrt-x86_64-boost
+            mingw-w64-ucrt-x86_64-libusb
+            mingw-w64-ucrt-x86_64-portaudio
+            mingw-w64-ucrt-x86_64-pkg-config
+            mingw-w64-ucrt-x86_64-nsis
+            mingw-w64-ucrt-x86_64-osslsigncode
+            mingw-w64-ucrt-x86_64-ruby
             autoconf automake libtool
 
       # asciidoctor is a Ruby gem (no native MSYS2 package) — needed by
@@ -161,7 +166,7 @@ jobs:
 
       - name: Fix dumpcpp name (MSYS2 ships dumpcpp-qt5, CMake expects dumpcpp)
         run: |
-          ln -sf /mingw64/bin/dumpcpp-qt5.exe /mingw64/bin/dumpcpp.exe
+          ln -sf /ucrt64/bin/dumpcpp-qt5.exe /ucrt64/bin/dumpcpp.exe
 
       - name: Configure
         run: |
